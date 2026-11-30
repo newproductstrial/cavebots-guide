@@ -18,6 +18,10 @@
   main { max-width:1100px; margin:0 auto; padding:0 20px 80px; }
   .stage { margin:22px 0 6px; border:1px solid var(--edge); background:#000; border-radius:8px; overflow:hidden; }
   .stage iframe { width:100%; aspect-ratio:960/540; display:block; border:0; background:#000; }
+  .stage:fullscreen { border:0; border-radius:0; }
+  .stage:fullscreen iframe { height:100%; aspect-ratio:auto; }
+  .fsbtn { margin:10px 0 0; padding:7px 14px; font-size:14px; background:var(--panel); color:var(--accent); border:1px solid var(--edge); border-radius:6px; cursor:pointer; }
+  .fsbtn:hover { border-color:var(--accent); }
   .hint { color:var(--dim); font-size:13.5px; margin:6px 2px 0; }
   table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
   th, td { border:1px solid var(--edge); padding:7px 10px; text-align:left; vertical-align:top; }
@@ -46,8 +50,9 @@
 <main>
 
 <h2 id="play">Play</h2>
-<div class="stage"><iframe src="game.html" title="Cavebots game" allowfullscreen></iframe></div>
-<p class="hint">Click PLAY. Fullscreen optional; the game also runs in this frame. Sound on helps - audio cues announce attacks.</p>
+<div class="stage" id="stage"><iframe src="game.html" title="Cavebots game" allowfullscreen></iframe></div>
+<button class="fsbtn" onclick="document.getElementById('stage').requestFullscreen()">&#x26F6; Play fullscreen</button>
+<p class="hint">Click PLAY. Use Play fullscreen for the full screen (Esc to exit). Sound on helps - audio cues announce attacks.</p>
 
 <h2 id="goal">The goal</h2>
 <p>Cavebots is a real-time strategy game of <em>indirect control</em>. Your units act on their own; you directly control only one thing: the <strong>Core</strong>, your command drone.</p>
