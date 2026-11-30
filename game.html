@@ -14,19 +14,26 @@
         }
     }
 
-    if (!WebAssembly.instantiateStreaming) {
-        WebAssembly.instantiateStreaming = async (resp, importObject) => {
-            const source = await (await resp).arrayBuffer();
-            return await WebAssembly.instantiate(source, importObject);
-        };
+    // The wasm binary is stored in 4 chunks (GitHub web upload limits);
+    // fetch them all, concatenate, and instantiate.
+    async function loadWasm(parts) {
+        const bufs = await Promise.all(parts.map(p => fetch(p).then(r => {
+            if (!r.ok) throw new Error("failed to fetch " + p);
+            return r.arrayBuffer();
+        })));
+        const total = bufs.reduce((n, b) => n + b.byteLength, 0);
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (const b of bufs) { out.set(new Uint8Array(b), off); off += b.byteLength; }
+        return out.buffer;
     }
 
     const go = new Go();
-    WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).then(result => {
+    loadWasm(["8-wasmpart00.bin", "9-wasmpart01.bin", "10-wasmpart02.bin", "11-wasmpart03.bin"]).then(buf => {
+        return WebAssembly.instantiate(buf, go.importObject);
+    }).then(result => {
         go.run(result.instance);
-    });
-
-    window.addEventListener("load", function() {
-        document.body.focus();
+    }).catch(err => {
+        document.body.innerText = "Failed to load the game: " + err;
     });
 </script>
